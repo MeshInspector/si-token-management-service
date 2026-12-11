@@ -1,0 +1,10 @@
+{
+  "type": "module",
+  "name": "service-token-lambda",
+  "version": "1.0.0",
+  "description": "Issues public tokens for our own services through POST /v1/tokens/service",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {}
+}

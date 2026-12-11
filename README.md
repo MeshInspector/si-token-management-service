@@ -1,0 +1,1 @@
+There'll be an API code accessing dynamodb table here as well in the future

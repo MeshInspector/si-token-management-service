@@ -1,0 +1,156 @@
+logger:
+  levels:
+    io.micronaut.security: INFO
+
+micronaut:
+  application:
+    name: token-management-service
+  server:
+    default-content-type: application/json
+    cors:
+      enabled: true
+    configurations:
+      web:
+        allowed-origins:
+          - https://local.tokenservice.io:3000
+        allowed-methods: [ GET, POST, PUT, PATCH, DELETE, OPTIONS ]
+        allowed-headers: [ Authorization, Content-Type, X-Requested-With ]
+  metrics:
+    enabled: true
+    export:
+      newrelic:
+        enabled: true
+        apiKey: ${NEW_RELIC_LICENSE_KEY:}
+        serviceName: ${NEW_RELIC_APP_NAME:tokenservice-api}
+        step: PT1M
+    binders: # Agent will send these metrics
+      jvm:
+        enabled: false
+      web:
+        enabled: false
+      uptime:
+        enabled: false
+      processor:
+        enabled: false
+      files:
+        enabled: false
+      logback:
+        enabled: false
+  router:
+    static-resources:
+      token-docs-public-res:
+        paths: classpath:META-INF/swagger/views/swagger-ui/res
+        mapping: /token-docs/public/res/**
+      token-docs-public-spec:
+        paths: classpath:META-INF/swagger
+        mapping: /token-docs/public/swagger/**
+      token-docs-public:
+        paths: classpath:META-INF/swagger/views/swagger-ui/public
+        mapping: /token-docs/public/**
+      token-docs-private-res:
+        paths: classpath:META-INF/swagger/views/swagger-ui/res
+        mapping: /token-docs/private/res/**
+      token-docs-private-spec:
+        paths: classpath:META-INF/swagger
+        mapping: /token-docs/private/swagger/**
+      token-docs-private:
+        paths: classpath:META-INF/swagger/views/swagger-ui/private
+        mapping: /token-docs/private/**
+  security:
+    authentication: bearer
+    oauth2:
+      enabled: false
+    endpoints:
+      login:
+        enabled: false
+      logout:
+        enabled: false
+    token:
+      jwt:
+        enabled: false # We check jwt on API Gateway, and we use custom public tokens
+      propagation:
+        enabled: true
+        header:
+          header-name: "Authorization"
+          enabled: true
+        service-id-regex: "(users-api|cases-api)"
+    intercept-url-map:
+      - access: isAnonymous()
+        pattern: /token-docs/**
+      # Must stay above /v1/**: a rule that names an http-method wins over one that does not, and the
+      # configuration rule is evaluated before @Secured, so the annotation alone would not open this route.
+      - access: isAnonymous()
+        pattern: /v1/tokens/issue
+        http-method: POST
+      - access: isAnonymous()
+        pattern: /v1/tokens/service
+        http-method: POST
+      - access: isAuthenticated()
+        pattern: /v1/**
+  http:
+    services:
+      users-api:
+        urls:
+          - ${API_BASE_URL:`http://127.0.0.1:8000`}
+        http-version: HTTP_1_1
+        connection-pool-idle-timeout: 30s
+        connect-ttl: 5m
+        read-timeout: 10s
+        connect-timeout: 3s
+        pool:
+          enabled: true
+          max-concurrent-http1-connections: 20
+      ums-internal:
+        urls:
+          - ${UMS_INTERNAL_BASE_URL:`http://127.0.0.1:8000`}
+        http-version: HTTP_1_1
+        connection-pool-idle-timeout: 30s
+        connect-ttl: 5m
+        read-timeout: 10s
+        connect-timeout: 3s
+        pool:
+          enabled: true
+          max-concurrent-http1-connections: 20
+      cases-api:
+        urls:
+          - ${API_BASE_URL:`http://127.0.0.1:8000`}
+        http-version: HTTP_1_1
+        connection-pool-idle-timeout: 30s
+        connect-ttl: 5m
+        read-timeout: 10s
+        connect-timeout: 3s
+        pool:
+          enabled: true
+          max-concurrent-http1-connections: 20
+  serde:
+    serialization:
+      inclusion: ALWAYS
+  openapi:
+    enabled: true
+    security-schemes:
+      BearerAuth:
+        type: http
+        scheme: bearer
+        bearerFormat: JWT
+
+aws:
+  region: ${AWS_REGION:us-east-1}
+
+dynamodb:
+  public-tokens-table-name: ${PUBLIC_TOKENS_TABLE_NAME:public-tokens-table-local}
+  api-keys-table-name: ${API_KEYS_TABLE_NAME:api-keys-table-local}
+
+ums:
+  api-token: ${UMS_API_TOKEN:}
+
+app:
+  metadata:
+    service-name: ${NEW_RELIC_APP_NAME:tokenservice-api}
+    service-version: "1.0.0"
+    environment: ${ENVIRONMENT:local}
+    host: ${HOST_INSTANCE_ID:unknown-host}
+  user-token-ttl-ms: ${USER_TOKEN_TTL_MS:300000}
+  integration-token-ttl-ms: ${INTEGRATION_TOKEN_TTL_MS:300000} # 5 min, cleaned up by the DynamoDB expireAt TTL
+  user-token-reuse-threshold-ms: ${USER_TOKEN_REUSE_THRESHOLD_MS:60000}
+  case-token-ttl-ms: ${CASE_TOKEN_TTL_MS:31536000000} # 1 year
+  service-token-secret: ${SERVICE_TOKEN_SECRET:}

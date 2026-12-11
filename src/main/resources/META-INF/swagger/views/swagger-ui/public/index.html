@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Token Management Service API</title>
+    <link rel="stylesheet" type="text/css" href="/token-docs/public/res/swagger-ui.css" >
+    <link rel="stylesheet" type="text/css" href="/token-docs/public/res/flattop.css" />
+    <link rel="icon" type="image/png" href="/token-docs/public/res/favicon-32x32.png" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/token-docs/public/res/favicon-16x16.png" sizes="16x16" />
+</head>
+<body>
+<div id="swagger-ui"></div>
+<script src="/token-docs/public/res/swagger-ui-bundle.js"> </script>
+<script src="/token-docs/public/res/swagger-ui-standalone-preset.js"> </script>
+<script>
+    window.onload = function() {
+        window.ui = SwaggerUIBundle({
+            url: "/token-docs/public/swagger/tokenservice-api-public.yml",
+            dom_id: '#swagger-ui',
+            deepLinking: true,
+            presets: [
+                SwaggerUIBundle.presets.apis
+            ],
+            plugins: [
+                SwaggerUIBundle.plugins.DownloadUrl
+            ],
+            persistAuthorization: true,
+            tagsSorter: "alpha",
+            validatorUrl: null
+        })
+    }
+</script>
+</body>
+</html>

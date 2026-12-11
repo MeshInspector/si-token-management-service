@@ -1,0 +1,24 @@
+micronaut:
+  application:
+    name: token-management-service-test
+  security:
+    enabled: false
+  metrics:
+    enabled: false
+    export:
+      newrelic:
+        enabled: false
+      cloudwatch:
+        enabled: false
+
+aws:
+  region: us-east-1
+  access-key: test
+  secret-key: test
+
+dynamodb:
+  public-tokens-table-name: public-tokens-test
+  api-keys-table-name: api-keys-test
+
+app:
+  service-token-secret: test-service-token-secret
